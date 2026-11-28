@@ -1,0 +1,354 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL PRIMITIVES ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- VALIDATION HELPERS ---
+    function isValidCartItem(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidId(data.productId) &&
+             data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 120 &&
+             data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 40 &&
+             data.selectedColor is string && data.selectedColor.size() >= 1 && data.selectedColor.size() <= 40 &&
+             data.selectedStorage is string && data.selectedStorage.size() >= 1 && data.selectedStorage.size() <= 20 &&
+             data.selectedCarrier is string && data.selectedCarrier.size() >= 1 && data.selectedCarrier.size() <= 30 &&
+             data.unitPrice is number && data.unitPrice > 0 && data.unitPrice <= 10000 &&
+             data.quantity is int && data.quantity >= 1 && data.quantity <= 10 &&
+             data.drawableKey is string && data.drawableKey.size() >= 1 && data.drawableKey.size() <= 64 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidWishlistItem(data, userId, productId) {
+      return data.userId is string && data.userId == userId &&
+             isValidId(data.productId) && data.productId == productId &&
+             data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 120 &&
+             data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 40 &&
+             data.basePrice is number && data.basePrice > 0 && data.basePrice <= 10000 &&
+             data.drawableKey is string && data.drawableKey.size() >= 1 && data.drawableKey.size() <= 64 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidOrder(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.orderNumber is string && data.orderNumber.size() >= 4 && data.orderNumber.size() <= 24 &&
+             data.status in ['CONFIRMED', 'CANCELLED'] &&
+             data.itemsSummary is string && data.itemsSummary.size() >= 1 && data.itemsSummary.size() <= 500 &&
+             data.itemCount is int && data.itemCount >= 1 && data.itemCount <= 50 &&
+             data.items is list && data.items.size() >= 1 && data.items.size() <= 20 && data.items[0] is map &&
+             data.subtotal is number && data.subtotal > 0 && data.subtotal <= 50000 &&
+             data.tradeInDiscount is number && data.tradeInDiscount >= 0 && data.tradeInDiscount <= 5000 &&
+             data.welcomeDiscount is number && data.welcomeDiscount >= 0 && data.welcomeDiscount <= 100 &&
+             data.freeGift is string && data.freeGift.size() <= 80 &&
+             data.shippingCost is number && data.shippingCost >= 0 && data.shippingCost <= 200 &&
+             data.taxAmount is number && data.taxAmount >= 0 && data.taxAmount <= 10000 &&
+             data.totalAmount is number && data.totalAmount > 0 && data.totalAmount <= 60000 &&
+             data.shippingName is string && data.shippingName.size() >= 2 && data.shippingName.size() <= 80 &&
+             data.shippingAddress is string && data.shippingAddress.size() >= 5 && data.shippingAddress.size() <= 200 &&
+             data.shippingCityZip is string && data.shippingCityZip.size() >= 3 && data.shippingCityZip.size() <= 100 &&
+             data.contactPhone is string && data.contactPhone.size() >= 6 && data.contactPhone.size() <= 25 &&
+             data.shippingMethod in ['EXPRESS', 'SAME_DAY'] &&
+             data.paymentMethod is string && data.paymentMethod.size() >= 2 && data.paymentMethod.size() <= 50 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTradeInQuote(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.deviceModel is string && data.deviceModel.size() >= 2 && data.deviceModel.size() <= 80 &&
+             data.storage is string && data.storage.size() >= 2 && data.storage.size() <= 20 &&
+             data.condition in ['MINT', 'GOOD', 'CRACKED'] &&
+             data.estimatedValue is number && data.estimatedValue >= 10 && data.estimatedValue <= 2000 &&
+             data.applied is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidInventoryItem(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidId(data.productId) &&
+             data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 40 &&
+             data.model is string && data.model.size() >= 1 && data.model.size() <= 120 &&
+             data.price is number && data.price > 0 && data.price <= 10000 &&
+             data.storageCapacity is string && data.storageCapacity.size() >= 2 && data.storageCapacity.size() <= 30 &&
+             data.stockCount is int && data.stockCount >= 0 && data.stockCount <= 10000 &&
+             data.drawableKey is string && data.drawableKey.size() >= 1 && data.drawableKey.size() <= 64 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidWelcomeReward(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 80 &&
+             data.creditAmount is number && data.creditAmount == 100 &&
+             data.minOrderSubtotal is number && data.minOrderSubtotal == 300 &&
+             data.redeemed is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLat(val) {
+      return val is number && val >= -90 && val <= 90;
+    }
+
+    function isValidLng(val) {
+      return val is number && val >= -180 && val <= 180;
+    }
+
+    function isValidDeliveryTracking(data, userId, orderId) {
+      return data.userId is string && data.userId == userId &&
+             isValidId(data.orderId) && data.orderId == orderId &&
+             data.orderNumber is string && data.orderNumber.size() >= 4 && data.orderNumber.size() <= 24 &&
+             data.deliveryStage in ['ORDER_CONFIRMED', 'PACKING_SEALED', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED'] &&
+             data.courierName is string && data.courierName.size() >= 2 && data.courierName.size() <= 80 &&
+             data.courierVehicle is string && data.courierVehicle.size() >= 2 && data.courierVehicle.size() <= 80 &&
+             data.trackingCode is string && data.trackingCode.size() >= 4 && data.trackingCode.size() <= 40 &&
+             data.currentLocationLabel is string && data.currentLocationLabel.size() >= 2 && data.currentLocationLabel.size() <= 160 &&
+             data.lastCheckpointNote is string && data.lastCheckpointNote.size() >= 2 && data.lastCheckpointNote.size() <= 240 &&
+             isValidLat(data.courierLatitude) &&
+             isValidLng(data.courierLongitude) &&
+             isValidLat(data.originLatitude) &&
+             isValidLng(data.originLongitude) &&
+             isValidLat(data.destinationLatitude) &&
+             isValidLng(data.destinationLongitude) &&
+             data.destinationAddress is string && data.destinationAddress.size() >= 5 && data.destinationAddress.size() <= 240 &&
+             data.etaMinutes is int && data.etaMinutes >= 0 && data.etaMinutes <= 20160 &&
+             data.progressPercent is int && data.progressPercent >= 0 && data.progressPercent <= 100 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- USER-SCOPED COLLECTIONS ---
+    match /users/{userId} {
+
+      // 1. Shopping Bag (/users/{userId}/cart/{cartItemId})
+      match /cart/{cartItemId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(cartItemId);
+        allow create: if isOwner(userId) &&
+                         isValidId(cartItemId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'productId', 'productName', 'brand',
+                           'selectedColor', 'selectedStorage', 'selectedCarrier',
+                           'unitPrice', 'quantity', 'drawableKey', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'productId', 'productName', 'brand',
+                           'selectedColor', 'selectedStorage', 'selectedCarrier',
+                           'unitPrice', 'quantity', 'drawableKey', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCartItem(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(cartItemId) &&
+                         isValidCartItem(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['quantity', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(cartItemId);
+      }
+
+      // 2. Saved Wishlist (/users/{userId}/wishlist/{productId})
+      match /wishlist/{productId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(productId);
+        allow create: if isOwner(userId) &&
+                         isValidId(productId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'productId', 'productName', 'brand',
+                           'basePrice', 'drawableKey', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'productId', 'productName', 'brand',
+                           'basePrice', 'drawableKey', 'createdAt'
+                         ]) &&
+                         isValidWishlistItem(incoming(), userId, productId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(productId);
+      }
+
+      // 3. Orders (/users/{userId}/orders/{orderId})
+      match /orders/{orderId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(orderId);
+        allow create: if isOwner(userId) &&
+                         isValidId(orderId) &&
+                         incoming().status == 'CONFIRMED' &&
+                         incoming().keys().hasAll([
+                           'userId', 'orderNumber', 'status', 'itemsSummary', 'itemCount',
+                           'items', 'subtotal', 'tradeInDiscount', 'welcomeDiscount', 'freeGift',
+                           'shippingCost', 'taxAmount', 'totalAmount', 'shippingName',
+                           'shippingAddress', 'shippingCityZip', 'contactPhone',
+                           'shippingMethod', 'paymentMethod', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'orderNumber', 'status', 'itemsSummary', 'itemCount',
+                           'items', 'subtotal', 'tradeInDiscount', 'welcomeDiscount', 'freeGift',
+                           'shippingCost', 'taxAmount', 'totalAmount', 'shippingName',
+                           'shippingAddress', 'shippingCityZip', 'contactPhone',
+                           'shippingMethod', 'paymentMethod', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidOrder(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(orderId) &&
+                         isValidOrder(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         existing().status == 'CONFIRMED' &&
+                         incoming().status == 'CANCELLED' &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      // 4. Trade-In Quotes (/users/{userId}/tradeIns/{tradeInId})
+      match /tradeIns/{tradeInId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(tradeInId);
+        allow create: if isOwner(userId) &&
+                         isValidId(tradeInId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'deviceModel', 'storage', 'condition',
+                           'estimatedValue', 'applied', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'deviceModel', 'storage', 'condition',
+                           'estimatedValue', 'applied', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTradeInQuote(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(tradeInId) &&
+                         isValidTradeInQuote(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['applied', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(tradeInId);
+      }
+
+      // 5. Store Inventory (/users/{userId}/inventory/{inventoryId})
+      match /inventory/{inventoryId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(inventoryId);
+        allow create: if isOwner(userId) &&
+                         isValidId(inventoryId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'productId', 'brand', 'model',
+                           'price', 'storageCapacity', 'stockCount', 'drawableKey',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'productId', 'brand', 'model',
+                           'price', 'storageCapacity', 'stockCount', 'drawableKey',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidInventoryItem(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(inventoryId) &&
+                         isValidInventoryItem(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'brand', 'model', 'price', 'storageCapacity', 'stockCount', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(inventoryId);
+      }
+
+      // 6. Welcome Sign-Up Rewards (/users/{userId}/rewards/{rewardId})
+      match /rewards/{rewardId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(rewardId);
+        allow create: if isOwner(userId) &&
+                         rewardId == 'welcome_bonus' &&
+                         incoming().redeemed == false &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'creditAmount', 'minOrderSubtotal',
+                           'redeemed', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'creditAmount', 'minOrderSubtotal',
+                           'redeemed', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidWelcomeReward(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         rewardId == 'welcome_bonus' &&
+                         isValidWelcomeReward(incoming(), userId) &&
+                         existing().redeemed == false &&
+                         incoming().redeemed == true &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['redeemed', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      // 7. Real-Time Delivery Tracking (/users/{userId}/deliveries/{orderId})
+      match /deliveries/{orderId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(orderId);
+        allow create: if isOwner(userId) &&
+                         isValidId(orderId) &&
+                         incoming().deliveryStage == 'ORDER_CONFIRMED' &&
+                         incoming().keys().hasAll([
+                           'userId', 'orderId', 'orderNumber', 'deliveryStage',
+                           'courierName', 'courierVehicle', 'trackingCode',
+                           'currentLocationLabel', 'lastCheckpointNote',
+                           'courierLatitude', 'courierLongitude',
+                           'originLatitude', 'originLongitude',
+                           'destinationLatitude', 'destinationLongitude',
+                           'destinationAddress', 'etaMinutes', 'progressPercent',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'orderId', 'orderNumber', 'deliveryStage',
+                           'courierName', 'courierVehicle', 'trackingCode',
+                           'currentLocationLabel', 'lastCheckpointNote',
+                           'courierLatitude', 'courierLongitude',
+                           'originLatitude', 'originLongitude',
+                           'destinationLatitude', 'destinationLongitude',
+                           'destinationAddress', 'etaMinutes', 'progressPercent',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidDeliveryTracking(incoming(), userId, orderId);
+        allow update: if isOwner(userId) &&
+                         isValidId(orderId) &&
+                         isValidDeliveryTracking(incoming(), userId, orderId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().orderId == existing().orderId &&
+                         incoming().orderNumber == existing().orderNumber &&
+                         incoming().createdAt == existing().createdAt &&
+                         existing().deliveryStage != 'CANCELLED' &&
+                         existing().deliveryStage != 'DELIVERED' &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'deliveryStage', 'currentLocationLabel', 'lastCheckpointNote',
+                           'courierLatitude', 'courierLongitude',
+                           'destinationLatitude', 'destinationLongitude',
+                           'destinationAddress', 'etaMinutes', 'progressPercent',
+                           'updatedAt'
+                         ]);
+        allow delete: if false;
+      }
+    }
+  }
+}

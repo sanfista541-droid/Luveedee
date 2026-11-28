@@ -1,0 +1,539 @@
+{
+  "entities": {
+    "CartItem": {
+      "title": "CartItem",
+      "description": "A configured smartphone or accessory in a user's shopping bag.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "productId": {
+          "type": "string",
+          "description": "Catalog product identifier."
+        },
+        "productName": {
+          "type": "string",
+          "description": "Display name of the device or accessory."
+        },
+        "brand": {
+          "type": "string",
+          "description": "Manufacturer brand."
+        },
+        "selectedColor": {
+          "type": "string",
+          "description": "Selected finish color name."
+        },
+        "selectedStorage": {
+          "type": "string",
+          "description": "Selected storage tier or size."
+        },
+        "selectedCarrier": {
+          "type": "string",
+          "description": "Selected carrier or Unlocked."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "Configured unit price in USD."
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Quantity in bag (1..10)."
+        },
+        "drawableKey": {
+          "type": "string",
+          "description": "Local visual asset key."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "productId",
+        "productName",
+        "brand",
+        "selectedColor",
+        "selectedStorage",
+        "selectedCarrier",
+        "unitPrice",
+        "quantity",
+        "drawableKey",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WishlistItem": {
+      "title": "WishlistItem",
+      "description": "A smartphone or accessory saved to the user's wishlist.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "productId": {
+          "type": "string",
+          "description": "Catalog product identifier."
+        },
+        "productName": {
+          "type": "string",
+          "description": "Display name of the product."
+        },
+        "brand": {
+          "type": "string",
+          "description": "Manufacturer brand."
+        },
+        "basePrice": {
+          "type": "number",
+          "description": "Starting price in USD."
+        },
+        "drawableKey": {
+          "type": "string",
+          "description": "Local visual asset key."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "productId",
+        "productName",
+        "brand",
+        "basePrice",
+        "drawableKey",
+        "createdAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "A placed customer order with itemized line details and shipping info.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "orderNumber": {
+          "type": "string",
+          "description": "Human-readable order code (e.g., VM-104829)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["CONFIRMED", "CANCELLED"],
+          "description": "Order fulfillment status."
+        },
+        "itemsSummary": {
+          "type": "string",
+          "description": "Readable summary of ordered items."
+        },
+        "itemCount": {
+          "type": "integer",
+          "description": "Total unit count in order."
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list of ordered line item maps."
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "Pre-tax subtotal in USD."
+        },
+        "tradeInDiscount": {
+          "type": "number",
+          "description": "Applied trade-in credit in USD."
+        },
+        "welcomeDiscount": {
+          "type": "number",
+          "description": "Applied welcome sign-up bonus credit in USD."
+        },
+        "freeGift": {
+          "type": "string",
+          "description": "Selected complimentary gift included with order."
+        },
+        "shippingCost": {
+          "type": "number",
+          "description": "Shipping fee in USD."
+        },
+        "taxAmount": {
+          "type": "number",
+          "description": "Estimated tax in USD."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Final charged total in USD."
+        },
+        "shippingName": {
+          "type": "string",
+          "description": "Recipient full name."
+        },
+        "shippingAddress": {
+          "type": "string",
+          "description": "Street shipping address."
+        },
+        "shippingCityZip": {
+          "type": "string",
+          "description": "City, state, and postal code."
+        },
+        "contactPhone": {
+          "type": "string",
+          "description": "Recipient phone number."
+        },
+        "shippingMethod": {
+          "type": "string",
+          "enum": ["EXPRESS", "SAME_DAY"],
+          "description": "Chosen delivery tier."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "Payment instrument label."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "orderNumber",
+        "status",
+        "itemsSummary",
+        "itemCount",
+        "items",
+        "subtotal",
+        "tradeInDiscount",
+        "welcomeDiscount",
+        "freeGift",
+        "shippingCost",
+        "taxAmount",
+        "totalAmount",
+        "shippingName",
+        "shippingAddress",
+        "shippingCityZip",
+        "contactPhone",
+        "shippingMethod",
+        "paymentMethod",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TradeInQuote": {
+      "title": "TradeInQuote",
+      "description": "A saved smartphone trade-in valuation that can be applied in the shopping bag.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "deviceModel": {
+          "type": "string",
+          "description": "Device model being traded in."
+        },
+        "storage": {
+          "type": "string",
+          "description": "Device storage capacity."
+        },
+        "condition": {
+          "type": "string",
+          "enum": ["MINT", "GOOD", "CRACKED"],
+          "description": "Assessed physical condition."
+        },
+        "estimatedValue": {
+          "type": "number",
+          "description": "Estimated trade-in credit in USD."
+        },
+        "applied": {
+          "type": "boolean",
+          "description": "Whether this quote is active for checkout."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "deviceModel",
+        "storage",
+        "condition",
+        "estimatedValue",
+        "applied",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "A cellphone inventory SKU with brand, model, price, storage capacity, and current stock count.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "productId": {
+          "type": "string",
+          "description": "Linked catalog product identifier or custom SKU slug."
+        },
+        "brand": {
+          "type": "string",
+          "description": "Cellphone manufacturer brand (e.g., Apple, Samsung, Google)."
+        },
+        "model": {
+          "type": "string",
+          "description": "Cellphone model name."
+        },
+        "price": {
+          "type": "number",
+          "description": "Unit retail price in USD."
+        },
+        "storageCapacity": {
+          "type": "string",
+          "description": "Storage capacity tier (e.g., 128GB, 256GB, 512GB, 1TB)."
+        },
+        "stockCount": {
+          "type": "integer",
+          "description": "Current available inventory stock count."
+        },
+        "drawableKey": {
+          "type": "string",
+          "description": "Local visual asset key."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "productId",
+        "brand",
+        "model",
+        "price",
+        "storageCapacity",
+        "stockCount",
+        "drawableKey",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WelcomeReward": {
+      "title": "WelcomeReward",
+      "description": "One-time sign-up welcome bonus credit for newly registered accounts.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Reward display title."
+        },
+        "creditAmount": {
+          "type": "number",
+          "description": "Welcome bonus amount in USD ($100)."
+        },
+        "minOrderSubtotal": {
+          "type": "number",
+          "description": "Minimum order subtotal required to redeem bonus."
+        },
+        "redeemed": {
+          "type": "boolean",
+          "description": "Whether the welcome bonus has been redeemed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "creditAmount",
+        "minOrderSubtotal",
+        "redeemed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DeliveryTracking": {
+      "title": "DeliveryTracking",
+      "description": "Real-time delivery status and courier GPS telemetry for a placed order.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "orderId": {
+          "type": "string",
+          "description": "Linked order document ID."
+        },
+        "orderNumber": {
+          "type": "string",
+          "description": "Human-readable order code (e.g., VM-104829)."
+        },
+        "deliveryStage": {
+          "type": "string",
+          "enum": ["ORDER_CONFIRMED", "PACKING_SEALED", "IN_TRANSIT", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"],
+          "description": "Current live delivery fulfillment stage."
+        },
+        "courierName": {
+          "type": "string",
+          "description": "Assigned courier or carrier name."
+        },
+        "courierVehicle": {
+          "type": "string",
+          "description": "Courier vehicle or dispatch unit identifier."
+        },
+        "trackingCode": {
+          "type": "string",
+          "description": "Carrier tracking code."
+        },
+        "currentLocationLabel": {
+          "type": "string",
+          "description": "Human-readable label for current courier location."
+        },
+        "lastCheckpointNote": {
+          "type": "string",
+          "description": "Latest checkpoint status note."
+        },
+        "courierLatitude": {
+          "type": "number",
+          "description": "Current courier latitude (-90..90)."
+        },
+        "courierLongitude": {
+          "type": "number",
+          "description": "Current courier longitude (-180..180)."
+        },
+        "originLatitude": {
+          "type": "number",
+          "description": "Dispatch warehouse latitude (-90..90)."
+        },
+        "originLongitude": {
+          "type": "number",
+          "description": "Dispatch warehouse longitude (-180..180)."
+        },
+        "destinationLatitude": {
+          "type": "number",
+          "description": "Customer delivery destination latitude (-90..90)."
+        },
+        "destinationLongitude": {
+          "type": "number",
+          "description": "Customer delivery destination longitude (-180..180)."
+        },
+        "destinationAddress": {
+          "type": "string",
+          "description": "Customer destination address summary."
+        },
+        "etaMinutes": {
+          "type": "integer",
+          "description": "Estimated minutes remaining until delivery."
+        },
+        "progressPercent": {
+          "type": "integer",
+          "description": "Route completion percentage (0..100)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "orderId",
+        "orderNumber",
+        "deliveryStage",
+        "courierName",
+        "courierVehicle",
+        "trackingCode",
+        "currentLocationLabel",
+        "lastCheckpointNote",
+        "courierLatitude",
+        "courierLongitude",
+        "originLatitude",
+        "originLongitude",
+        "destinationLatitude",
+        "destinationLongitude",
+        "destinationAddress",
+        "etaMinutes",
+        "progressPercent",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/cart/{cartItemId}": {
+      "schema": { "$ref": "#/entities/CartItem" },
+      "description": "User-scoped shopping bag items."
+    },
+    "/users/{userId}/wishlist/{productId}": {
+      "schema": { "$ref": "#/entities/WishlistItem" },
+      "description": "User-scoped saved wishlist products."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "User-scoped placed orders."
+    },
+    "/users/{userId}/deliveries/{orderId}": {
+      "schema": { "$ref": "#/entities/DeliveryTracking" },
+      "description": "User-scoped real-time delivery tracking and GPS telemetry per order."
+    },
+    "/users/{userId}/tradeIns/{tradeInId}": {
+      "schema": { "$ref": "#/entities/TradeInQuote" },
+      "description": "User-scoped saved trade-in quotes."
+    },
+    "/users/{userId}/inventory/{inventoryId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "User-scoped cellphone store inventory records."
+    },
+    "/users/{userId}/rewards/{rewardId}": {
+      "schema": { "$ref": "#/entities/WelcomeReward" },
+      "description": "User-scoped welcome sign-up bonus rewards."
+    }
+  }
+}

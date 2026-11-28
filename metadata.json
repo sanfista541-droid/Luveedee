@@ -1,0 +1,6 @@
+{
+  "name": "VoltMobile",
+  "description": "A real smartphone and mobile accessories storefront with device comparison, trade-in quotes, cloud-synced cart, wishlist, and order tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
